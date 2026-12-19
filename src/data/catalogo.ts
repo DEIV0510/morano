@@ -19,7 +19,8 @@ export interface Texto {
 
 export interface Presentacion {
   sku: string;
-  gramos: number;
+  /** Cantidad del envase en gramos (sólidos) o mililitros (líquidos). */
+  cantidad: number;
   etiqueta: string;
   precio: number | null;
 }
@@ -46,8 +47,8 @@ export const CATALOGO: ProductoDef[] = [
     subtitle: { es: 'Crude Palm Kernel Oil', en: 'Aceite crudo de palmiste' },
     description: { es: 'Aceite crudo extraído de la almendra del fruto de la palma, producido en la planta de beneficio del grupo en Colombia.', en: 'Crude oil extracted from the kernel of the palm fruit, produced at the group’s palm oil mill in Colombia.' },
     features: {
-      es: ['Producto crudo, sin refinar', 'Origen: Colombia · Morano Oleo, Morano Gruppo', 'Presentaciones de 500 g, 1 kg, 2 kg, 5 kg y 20 kg', 'Ficha técnica disponible bajo solicitud'],
-      en: ['Crude, unrefined product', 'Origin: Colombia · Morano Oleo, Morano Gruppo', 'Pack sizes: 500 g, 1 kg, 2 kg, 5 kg and 20 kg', 'Technical data sheet available on request'],
+      es: ['Producto crudo, sin refinar', 'Origen: Colombia · Morano Oleo, Morano Gruppo', 'Presentaciones de 500 ml, 1, 2, 3, 4, 5 y 20 litros', 'Ficha técnica disponible bajo solicitud'],
+      en: ['Crude, unrefined product', 'Origin: Colombia · Morano Oleo, Morano Gruppo', 'Pack sizes: 500 ml, 1, 2, 3, 4, 5 and 20 litres', 'Technical data sheet available on request'],
     },
     applications: {
       es: ['Industria alimentaria', 'Oleoquímica', 'Cosmética y cuidado personal', 'Jabones y detergentes'],
@@ -55,12 +56,15 @@ export const CATALOGO: ProductoDef[] = [
     },
     photo: 'muestra-aceite',
     // precio: euros por unidad (null = «Precio a consultar», no se puede comprar)
+    // Precios dados por el cliente el 2026-12-19 (en litros).
     presentaciones: [
-      { sku: 'CPKO-500G', gramos: 500, etiqueta: '500 g', precio: null },
-      { sku: 'CPKO-1KG', gramos: 1000, etiqueta: '1 kg', precio: null },
-      { sku: 'CPKO-2KG', gramos: 2000, etiqueta: '2 kg', precio: null },
-      { sku: 'CPKO-5KG', gramos: 5000, etiqueta: '5 kg', precio: null },
-      { sku: 'CPKO-20KG', gramos: 20000, etiqueta: '20 kg', precio: null },
+      { sku: 'CPKO-500ML', cantidad: 500, etiqueta: '500 ml', precio: 7 },
+      { sku: 'CPKO-1L', cantidad: 1000, etiqueta: '1 L', precio: 10 },
+      { sku: 'CPKO-2L', cantidad: 2000, etiqueta: '2 L', precio: 18 },
+      { sku: 'CPKO-3L', cantidad: 3000, etiqueta: '3 L', precio: 25 },
+      { sku: 'CPKO-4L', cantidad: 4000, etiqueta: '4 L', precio: 30 },
+      { sku: 'CPKO-5L', cantidad: 5000, etiqueta: '5 L', precio: 35 },
+      { sku: 'CPKO-20L', cantidad: 20000, etiqueta: '20 L', precio: 130 },
     ],
   },
   {
@@ -81,11 +85,11 @@ export const CATALOGO: ProductoDef[] = [
     photo: 'ensacado-planta',
     // precio: euros por unidad (null = «Precio a consultar», no se puede comprar)
     presentaciones: [
-      { sku: 'PKE-500G', gramos: 500, etiqueta: '500 g', precio: null },
-      { sku: 'PKE-1KG', gramos: 1000, etiqueta: '1 kg', precio: null },
-      { sku: 'PKE-2KG', gramos: 2000, etiqueta: '2 kg', precio: null },
-      { sku: 'PKE-5KG', gramos: 5000, etiqueta: '5 kg', precio: null },
-      { sku: 'PKE-20KG', gramos: 20000, etiqueta: '20 kg', precio: null },
+      { sku: 'PKE-500G', cantidad: 500, etiqueta: '500 g', precio: null },
+      { sku: 'PKE-1KG', cantidad: 1000, etiqueta: '1 kg', precio: null },
+      { sku: 'PKE-2KG', cantidad: 2000, etiqueta: '2 kg', precio: null },
+      { sku: 'PKE-5KG', cantidad: 5000, etiqueta: '5 kg', precio: null },
+      { sku: 'PKE-20KG', cantidad: 20000, etiqueta: '20 kg', precio: null },
     ],
   },
   {

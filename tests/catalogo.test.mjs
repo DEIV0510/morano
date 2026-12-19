@@ -14,13 +14,19 @@ test('catálogo: 11 productos con slugs y SKU únicos', () => {
   assert.ok(skus.every((s) => /^[A-Z0-9-]{2,40}$/.test(s)));
 });
 
-test('CPKO y PKE: cinco presentaciones y precios válidos', () => {
-  for (const code of ['CPKO', 'PKE']) {
+test('CPKO (litros, con precio) y PKE (kg): presentaciones y precios válidos', () => {
+  const esperadas = {
+    CPKO: ['500 ml', '1 L', '2 L', '3 L', '4 L', '5 L', '20 L'],
+    PKE: ['500 g', '1 kg', '2 kg', '5 kg', '20 kg'],
+  };
+  for (const [code, etiquetas] of Object.entries(esperadas)) {
     const p = CATALOGO.find((x) => x.code === code);
     assert.equal(p.kind, 'direct');
-    assert.deepEqual(p.presentaciones.map((v) => v.etiqueta), ['500 g', '1 kg', '2 kg', '5 kg', '20 kg']);
+    assert.deepEqual(p.presentaciones.map((v) => v.etiqueta), etiquetas);
     for (const v of p.presentaciones) assert.ok(v.precio === null || (typeof v.precio === 'number' && v.precio > 0), `${v.sku}: precio no válido`);
   }
+  // Precios del cliente (2026-12-19).
+  assert.deepEqual(CATALOGO.find((x) => x.code === 'CPKO').presentaciones.map((v) => v.precio), [7, 10, 18, 25, 30, 35, 130]);
 });
 
 test('ajustes: IVA y envío con valores válidos', () => {

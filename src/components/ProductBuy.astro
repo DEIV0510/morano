@@ -41,7 +41,7 @@ const groupName = `size-${p.slug}`;
 
     <fieldset class="sizes">
       <legend>{t(locale, 'shop.presentation')}</legend>
-      <div class="sizes__opts">
+      <div class:list={['sizes__opts', { 'sizes__opts--many': p.variants.length > 5 }]}>
         {
           p.variants.map((v) => (
             <label class="size">

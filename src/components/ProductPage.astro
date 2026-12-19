@@ -67,7 +67,8 @@ const jsonLd = p
     ]
   : [];
 const title = p ? `${p.code} — ${p.name} | Morano Europe` : `${t(locale, 'error.404.title')} | Morano Europe`;
-const description = p ? `${p.description} ${p.kind === 'direct' ? (locale === 'es' ? 'Compra directa en formatos de 500 g a 20 kg.' : 'Direct purchase in 500 g to 20 kg pack sizes.') : locale === 'es' ? 'Solicite cotización para volúmenes industriales.' : 'Request a quote for industrial volumes.'}` : undefined;
+const rango = p?.variants.length ? `${p.variants[0].label} ${locale === 'es' ? 'a' : 'to'} ${p.variants[p.variants.length - 1].label}` : '';
+const description = p ? `${p.description} ${p.kind === 'direct' ? (locale === 'es' ? `Compra directa en formatos de ${rango}.` : `Direct purchase in ${rango} pack sizes.`) : locale === 'es' ? 'Solicite cotización para volúmenes industriales.' : 'Request a quote for industrial volumes.'}` : undefined;
 ---
 
 <Base locale={locale} alternates={alternates} title={title} description={description} jsonLd={jsonLd} noindex={!p}>

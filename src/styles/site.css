@@ -1106,6 +1106,30 @@
   outline: 2px solid var(--gold);
   outline-offset: -4px;
 }
+/* Más de cinco presentaciones (CPKO en litros): una fila si cabe; si no, 4 por fila.
+   Bordes por celda para que la segunda fila quede bien cerrada. */
+.sizes {
+  container-type: inline-size;
+}
+.sizes__opts--many {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-width: 1px 0 0 1px;
+}
+.sizes__opts--many .size {
+  border-right: 1px solid var(--silver);
+  border-bottom: 1px solid var(--silver);
+}
+.sizes__opts--many .size + .size {
+  border-left: 0;
+}
+@container (max-width: 459px) {
+  .sizes__opts--many {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .buy__row {
   display: flex;
   flex-wrap: wrap;

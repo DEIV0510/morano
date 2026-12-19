@@ -16,7 +16,7 @@ export interface Product {
   variants: {
     sku: string;
     label: string;
-    grams: number;
+    amount: number;
     priceCents: number | null;
   }[];
 }
@@ -32,7 +32,7 @@ export function localize(p: ProductoDef, locale: Locale): Product {
     features: p.features[locale],
     applications: p.applications[locale],
     photo: p.photo ?? null,
-    variants: (p.presentaciones ?? []).map((v) => ({ sku: v.sku, label: v.etiqueta, grams: v.gramos, priceCents: euros(v.precio) })),
+    variants: (p.presentaciones ?? []).map((v) => ({ sku: v.sku, label: v.etiqueta, amount: v.cantidad, priceCents: euros(v.precio) })),
   };
 }
 

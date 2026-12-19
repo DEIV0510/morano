@@ -14,7 +14,7 @@ export const AJUSTES = {
 
   // Datos de la sociedad (aviso legal, privacidad, condiciones). Solo se publican si están rellenos.
   razonSocial: 'MORANO EUROPE SL',
-  nif: '',
+  nif: 'B88869102',
   registroMercantil: '',
   correoPublico: '',
 };

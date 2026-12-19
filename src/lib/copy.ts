@@ -70,8 +70,8 @@ export const COPY: CopyField[] = [
   // Productos
   F('Productos', 'products.title', 'Título', 'PORTAFOLIO DE ACEITES, GRASAS Y DERIVADOS', 'OILS, FATS AND DERIVATIVES PORTFOLIO'),
   F('Productos', 'products.directIntro', 'Introducción compra directa',
-    'Aceite crudo de palmiste y torta de palmiste en formatos de 500 g a 20 kg, con pedido online.',
-    'Crude palm kernel oil and palm kernel expeller in 500 g to 20 kg formats, available to order online.', true),
+    'Aceite crudo de palmiste de 500 ml a 20 litros y torta de palmiste de 500 g a 20 kg, con pedido online.',
+    'Crude palm kernel oil from 500 ml to 20 litres and palm kernel expeller from 500 g to 20 kg, available to order online.', true),
   F('Productos', 'products.quoteIntro', 'Introducción cotización',
     'Volúmenes industriales y programas de suministro. Las especificaciones técnicas se facilitan por producto bajo solicitud.',
     'Industrial volumes and supply programmes. Technical specifications are provided per product on request.', true),
