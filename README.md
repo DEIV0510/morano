@@ -2,7 +2,7 @@
 
 Web de **MORANO EUROPE SL**, plataforma comercial europea de Morano Gruppo. *From the Palm to the World.*
 
-Web **estática** (Astro): no tiene servidor, base de datos ni panel. Vercel la publica sola en cada `git push` a `main`.
+Web **estática** (Astro). Vercel publica la copia de revisión en cada `git push` a `main`. El dominio moranoeurope.com la sirve con un plugin de WordPress, que además añade el **pago con tarjeta** (Getnet).
 
 - Español e inglés (`/es/` y `/en/`), fotos reales del grupo, ficha por producto.
 - **Compra directa** de CPKO y PKE (500 g a 20 kg): carrito → el pedido se envía **por WhatsApp** con productos, cantidades y total estimado.
@@ -49,7 +49,7 @@ npm test           # comprueba catálogo, precios y ajustes
 
 ## Seguridad y rendimiento
 
-Al no haber servidor, base de datos ni cuentas, no hay nada que atacar más allá de los archivos publicados. `vercel.json` añade cabeceras de seguridad (CSP sin scripts en línea, anti-clickjacking, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) y caché larga para imágenes y fuentes. Vercel sirve con HTTPS, compresión y CDN. Activar la verificación en dos pasos en GitHub y Vercel.
+La copia de Vercel no tiene servidor, base de datos ni cuentas. `vercel.json` añade cabeceras de seguridad (CSP sin scripts en línea, anti-clickjacking, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) y caché larga para imágenes y fuentes. Vercel sirve con HTTPS, compresión y CDN. Activar la verificación en dos pasos en GitHub y Vercel.
 
 Rendimiento: imágenes AVIF/WebP responsivas, 3 pesos de fuente autoalojados (~10 KB c/u), ≈5 KB de JavaScript comprimido, sin librerías.
 
@@ -64,3 +64,21 @@ npm run wp         # compila y genera dist-wp/morano-europe-web.zip
 ```
 
 Subir el ZIP en WordPress → Plugins → Añadir nuevo → Subir plugin → «Reemplazar la actual con la subida». En **Ajustes → Web Morano Europe** se elige vista previa (solo administradores) o publicada para todos. Desactivar el plugin devuelve la portada anterior.
+
+## Pago con tarjeta (Getnet, Grupo Santander)
+
+Solo funciona en WordPress: Vercel no ejecuta PHP y allí el carrito sigue enviando el pedido por WhatsApp. El comprador paga en la página de Getnet; la web no recibe ni guarda datos de tarjeta.
+
+1. En el panel del TPV: copiar número de comercio, terminal y clave secreta (Consulta datos de Comercio → «Ver clave») y poner la notificación en línea en «HTTP».
+2. En WordPress, **Ajustes → Web Morano Europe → Pago con tarjeta**: escribir esos datos, el correo que recibe los pedidos y el coste de envío por países.
+3. Elegir **Pruebas** (solo lo ven los administradores, no cobra), hacer una compra y comprobar que el pedido pasa a «Pagado» en **Pedidos web**.
+4. Elegir **Real**. Para volver a pedidos solo por WhatsApp, elegir **Apagado**.
+
+Un pedido solo pasa a «Pagado» con la notificación firmada de Getnet, nunca por la vuelta del navegador. Las claves se guardan en WordPress: **no se escriben en este repositorio**.
+
+| Qué | Archivo |
+| --- | --- |
+| Firma y formulario de Getnet | [wordpress/getnet.php](wordpress/getnet.php) |
+| Ajustes, pedidos, correos y notificaciones | [wordpress/pagos.php](wordpress/pagos.php) |
+| Páginas de compra y de pedido | [CheckoutPage.astro](src/components/CheckoutPage.astro), [OrderPage.astro](src/components/OrderPage.astro) |
+| Pruebas (necesitan PHP) | [tests/pagos.test.mjs](tests/pagos.test.mjs) |

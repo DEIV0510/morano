@@ -3,7 +3,7 @@ import * as cart from './cart-store.ts';
 import { esc, i18n, openDialog, openWhatsApp, tr } from './shared.ts';
 import { formatMoney } from '../lib/pricing.ts';
 
-const { locale } = i18n();
+const { locale, pay } = i18n();
 const drawer = document.getElementById('cart-drawer') as HTMLDialogElement | null;
 const countEls = document.querySelectorAll<HTMLElement>('[data-cart-count]');
 
@@ -80,8 +80,16 @@ const totalsEl = drawer?.querySelector<HTMLElement>('[data-cart-totals]');
 const money = (c: number) => formatMoney(c, locale);
 const rate = (bp: number) => `${(bp / 100).toLocaleString(locale)} %`;
 
-function shippingText(s: number | null) {
+export function shippingText(s: number | null) {
   return s === null ? tr('cart.shippingPending') : s === 0 ? tr('cart.shippingFree') : money(s);
+}
+
+/** Pago con tarjeta activo: es el botón principal y WhatsApp queda como alternativa. */
+const payLink = drawer?.querySelector<HTMLElement>('[data-cart-pay]');
+if (pay && drawer && payLink) {
+  payLink.hidden = false;
+  drawer.querySelector('[data-cart-send]')?.classList.add('btn--outline');
+  drawer.querySelector('[data-cart-note]')!.textContent = tr('cart.payNote');
 }
 
 function paint() {
@@ -111,13 +119,13 @@ function paint() {
     .join('');
   totalsEl.innerHTML = `
     <dt>${esc(tr('cart.subtotal'))}</dt><dd class="num">${esc(money(p.subtotal))}</dd>
-    <dt>${esc(tr('cart.shipping'))}</dt><dd>${esc(shippingText(p.shipping))}</dd>
+    <dt>${esc(tr('cart.shipping'))}</dt><dd>${esc(pay ? tr('cart.shippingAtCheckout') : shippingText(p.shipping))}</dd>
     <dt>${esc(p.vatIncluded ? tr('cart.vatIncludedLine') : tr('cart.vat'))} (${esc(rate(p.vatBp))})</dt><dd class="num">${esc(money(p.vatCents))}</dd>
     <dt class="totals__total">${esc(tr('cart.total'))}</dt><dd class="totals__total num">${esc(money(p.totalCents))}</dd>`;
 }
 
 /** Mensaje de WhatsApp con el pedido. */
-function orderMessage() {
+export function orderMessage() {
   const p = cart.priced();
   const lines = p.lines.map((l) => `• ${l.qty} × ${l.name} (${l.label}) — ${money(l.lineCents)}`);
   return [

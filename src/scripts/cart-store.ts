@@ -18,6 +18,8 @@ export interface Line {
 }
 
 const KEY = 'morano_cart_v2';
+/** Referencia del pedido que se está pagando: al confirmarse, se vacía el carrito. */
+export const ORDER_KEY = 'morano_pedido';
 const listeners = new Set<(items: CartItem[]) => void>();
 
 export function load(): CartItem[] {
@@ -63,11 +65,16 @@ export function remove(sku: string) {
   save(load().filter((i) => i.sku !== sku));
 }
 
+export const clear = () => save([]);
+
 export const count = (items = load()) => items.reduce((s, i) => s + i.qty, 0);
 
-/** Líneas y totales del carrito (solo productos con precio publicado). */
-export function priced() {
-  const { items: shop, vatBp, vatIncluded, shipping, freeFrom } = i18n().shop;
+/** Líneas y totales del carrito (solo productos con precio publicado). Con país, el envío de esa zona. */
+export function priced(country?: string) {
+  const { items: shop, vatBp, vatIncluded } = i18n().shop;
+  const zone = country ? i18n().pay?.envios[country] : undefined;
+  const shipping = zone ? zone[0] : i18n().shop.shipping;
+  const freeFrom = zone ? zone[1] : i18n().shop.freeFrom;
   const lines: Line[] = load()
     .filter((i) => shop[i.sku])
     .map((i) => ({ sku: i.sku, name: shop[i.sku].n, label: shop[i.sku].l, qty: i.qty, unitCents: shop[i.sku].p, lineCents: shop[i.sku].p * i.qty }));

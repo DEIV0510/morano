@@ -5,11 +5,22 @@ export interface ShopItem {
   p: number; // precio en céntimos
 }
 
+/** Pago con tarjeta: lo rellena el plugin de WordPress cuando está activo. */
+export interface PayConfig {
+  test: boolean;
+  pagar: string;
+  estado: string;
+  envios: Record<string, [coste: number, gratisDesde: number | null]>;
+  islas: boolean;
+  nonce?: string;
+}
+
 export interface I18n {
   locale: 'es' | 'en';
   strings: Record<string, string>;
   home: string;
   whatsapp: string;
+  pay: PayConfig | null; // null = solo pedidos por WhatsApp
   shop: { items: Record<string, ShopItem>; vatBp: number; vatIncluded: boolean; shipping: number | null; freeFrom: number | null };
 }
 
@@ -22,6 +33,33 @@ export function i18n(): I18n {
 }
 
 export const tr = (key: string) => i18n().strings[key] ?? key;
+
+/** Petición JSON al servidor de la tienda. */
+export async function postJson(url: string, body: unknown): Promise<{ status: number; data: any }> {
+  const nonce = i18n().pay?.nonce;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(nonce ? { 'X-WP-Nonce': nonce } : {}) },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+/** Lleva al comprador a la página de pago con el formulario que firmó el servidor. */
+export function goToPayment(url: string, fields: Record<string, string>) {
+  const form = document.createElement('form');
+  form.method = 'post';
+  form.action = url;
+  for (const [name, value] of Object.entries(fields)) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.append(input);
+  }
+  document.body.append(form);
+  form.submit();
+}
 
 export const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 

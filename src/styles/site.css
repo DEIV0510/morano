@@ -1965,7 +1965,7 @@
 .totals {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px 16px;
+  gap: 6px 0;
   margin: 0;
   font-size: var(--fs-small);
 }
@@ -1974,6 +1974,7 @@
 }
 .totals dd {
   margin: 0;
+  padding-left: 16px;
   text-align: right;
 }
 .totals .totals__total {
@@ -2352,6 +2353,46 @@
   text-transform: uppercase;
   color: var(--navy);
 }
+.checkout__summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.checkout button.link {
+  padding-inline: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--navy);
+}
+/* En la compra y el pedido, el botón flotante taparía los importes: WhatsApp ya va en la página. */
+.is-checkout .wa-float {
+  display: none;
+}
+.checkout__summary .cart-line:last-child {
+  border-bottom: 0;
+}
+.checkout__summary .totals {
+  padding-top: 16px;
+  border-top: 1px solid var(--silver);
+}
+.checkout__pay .form-status {
+  min-height: 0;
+}
+.checkout__pay .form-status:empty {
+  display: none;
+}
+.checkout__pay .link {
+  justify-self: start;
+}
+.checkout__test {
+  padding: 10px 14px;
+  border-left: 2px solid var(--gold);
+  background: var(--white);
+  font-size: var(--fs-small);
+  color: var(--navy);
+}
 .checkout__pay {
   display: grid;
   gap: 14px;
@@ -2366,9 +2407,6 @@
   .checkout__summary {
     grid-column: 1 / -1;
     position: static;
-  }
-  .checkout__summary {
-    order: -1;
   }
 }
 

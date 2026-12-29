@@ -1,0 +1,113 @@
+---
+// Finalizar compra con tarjeta. El servidor (wordpress/pagos.php) calcula el
+// importe, guarda el pedido y firma el paso a la página de pago de Getnet.
+// Sin pago activo, la página ofrece enviar el pedido por WhatsApp.
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import { ROUTES, route, SECTIONS, t, type Locale } from '../lib/i18n.ts';
+import { L, PHONE_PATTERN } from '../lib/limits.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const terms = `<a href="${route('terms', locale)}/" target="_blank">${t(locale, 'checkout.termsLink')}</a>`;
+const privacy = `<a href="${route('privacy', locale)}/" target="_blank">${t(locale, 'checkout.privacyLink')}</a>`;
+---
+
+<Base locale={locale} alternates={ROUTES.checkout} title={`${t(locale, 'checkout.title')} | Morano Europe`} noindex payPage pageClass="is-checkout">
+  <header class="page-head">
+    <div class="wrap">
+      <h1 class="h2">{t(locale, 'checkout.title')}</h1>
+    </div>
+  </header>
+  <section class="checkout wrap">
+    <div class="order-status" data-co-off>
+      <p data-co-off-text>{t(locale, 'checkout.off')}</p>
+      <button class="btn" type="button" data-co-whatsapp hidden>{t(locale, 'cart.send')} <Icon name="whatsapp" size={18} /></button>
+      <a class="link" href={`${route('home', locale)}#${SECTIONS[locale].products}`}>{t(locale, 'cart.emptyCta')}</a>
+    </div>
+    <form class="grid checkout__grid" data-checkout novalidate hidden>
+      <div class="checkout__form">
+        <fieldset class="form-grid">
+          <legend>{t(locale, 'checkout.contact')}</legend>
+          <label class="field">
+            <span>{t(locale, 'checkout.fullName')}</span>
+            <input class="input" name="fullName" required minlength={L.name.min} maxlength={L.name.max} autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>{t(locale, 'form.company')} <span class="opt">({t(locale, 'common.optional')})</span></span>
+            <input class="input" name="company" maxlength={L.company.max} autocomplete="organization" />
+          </label>
+          <label class="field">
+            <span>{t(locale, 'form.email')}</span>
+            <input class="input" type="email" name="email" required maxlength={L.email.max} autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>{t(locale, 'form.phone')}</span>
+            <input class="input" type="tel" name="phone" required pattern={PHONE_PATTERN} maxlength={L.phone.max} autocomplete="tel" />
+          </label>
+          <label class="field field--full">
+            <span>{t(locale, 'checkout.taxId')} <span class="opt">({t(locale, 'common.optional')})</span></span>
+            <input class="input" name="taxId" maxlength={L.taxId.max} autocomplete="off" />
+          </label>
+        </fieldset>
+        <fieldset class="form-grid">
+          <legend>{t(locale, 'checkout.shipping')}</legend>
+          <label class="field field--full">
+            <span>{t(locale, 'form.country')}</span>
+            <select class="input" name="country" required autocomplete="country"></select>
+          </label>
+          <p class="checkout__pay-note field--full">{t(locale, 'checkout.otherCountry')}</p>
+          <label class="field field--full">
+            <span>{t(locale, 'checkout.address1')}</span>
+            <input class="input" name="address1" required minlength={L.address.min} maxlength={L.address.max} autocomplete="address-line1" />
+          </label>
+          <label class="field field--full">
+            <span>{t(locale, 'checkout.address2')} <span class="opt">({t(locale, 'common.optional')})</span></span>
+            <input class="input" name="address2" maxlength={L.address.max} autocomplete="address-line2" />
+          </label>
+          <label class="field">
+            <span>{t(locale, 'checkout.postalCode')}</span>
+            <input class="input" name="postalCode" required minlength={L.postal.min} maxlength={L.postal.max} autocomplete="postal-code" />
+          </label>
+          <label class="field">
+            <span>{t(locale, 'checkout.city')}</span>
+            <input class="input" name="city" required minlength={L.city.min} maxlength={L.city.max} autocomplete="address-level2" />
+          </label>
+          <label class="field field--full">
+            <span>{t(locale, 'checkout.region')} <span class="opt">({t(locale, 'common.optional')})</span></span>
+            <input class="input" name="region" maxlength={L.region.max} autocomplete="address-level1" />
+          </label>
+          <label class="field field--full">
+            <span>{t(locale, 'checkout.notes')} <span class="opt">({t(locale, 'common.optional')})</span></span>
+            <textarea class="input" name="notes" rows="3" maxlength={L.notes.max}></textarea>
+          </label>
+        </fieldset>
+      </div>
+
+      <aside class="checkout__summary" aria-labelledby="summary-title">
+        <div class="checkout__summary-head">
+          <h2 id="summary-title">{t(locale, 'checkout.summary')}</h2>
+          <button class="link" type="button" data-cart-open>{t(locale, 'checkout.edit')}</button>
+        </div>
+        <ul role="list" class="cart-lines" data-co-lines></ul>
+        <dl class="totals" data-co-totals aria-live="polite"></dl>
+        <div class="checkout__pay">
+          <label class="check">
+            <input type="checkbox" name="acceptTerms" value="1" required />
+            <span set:html={t(locale, 'checkout.accept', { terms, privacy })} />
+          </label>
+          <p class="checkout__test" data-co-test hidden>{t(locale, 'checkout.test')}</p>
+          <button class="btn btn--block" type="submit" data-co-submit></button>
+          <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+          <p class="checkout__pay-note">{t(locale, 'checkout.payNote')}</p>
+          <button class="link" type="button" data-co-whatsapp>{t(locale, 'cart.send')}</button>
+        </div>
+      </aside>
+    </form>
+  </section>
+  <script>
+    import '../scripts/checkout.ts';
+  </script>
+</Base>

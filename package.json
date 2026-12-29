@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Web corporativa y catálogo de Morano Europe SL (estática, pedidos por WhatsApp)",
+  "description": "Web corporativa y catálogo de Morano Europe SL (estática, pedidos por WhatsApp y pago con tarjeta en WordPress)",
   "engines": {
     "node": "24.x"
   },

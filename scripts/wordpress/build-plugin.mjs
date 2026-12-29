@@ -2,7 +2,8 @@
 //
 //   dist-wp/morano-europe-web/
 //     morano-europe-web.php   decide qué página servir en /es/ y /en/
-//     pages/                  HTML (solo lo lee PHP; acceso directo bloqueado)
+//     getnet.php, pagos.php   cobro con tarjeta y pedidos
+//     pages/                  HTML y tienda.json (solo los lee PHP; acceso directo bloqueado)
 //     site/                   CSS, JS, fuentes, imágenes (los sirve el servidor)
 //   dist-wp/morano-europe-web.zip  → WordPress: Plugins → Añadir nuevo → Subir plugin
 //
@@ -16,6 +17,7 @@ import { cpSync, rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync, ex
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { datosTienda } from './tienda.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST = join(root, 'dist');
@@ -46,7 +48,9 @@ const commits = execFileSync('git', ['rev-list', '--count', 'HEAD'], { cwd: root
 const version = `1.0.${commits}`;
 const php = readFileSync(join(root, 'wordpress', `${SLUG}.php`), 'utf8').replaceAll('__MEW_VERSION__', version);
 writeFileSync(join(OUT, `${SLUG}.php`), php);
-cpSync(join(root, 'wordpress', 'uninstall.php'), join(OUT, 'uninstall.php'));
+for (const f of ['getnet.php', 'pagos.php', 'uninstall.php']) cpSync(join(root, 'wordpress', f), join(OUT, f));
+// Precios, IVA, países y rutas con los que el servidor calcula el importe.
+writeFileSync(join(OUT, 'pages', 'tienda.json'), JSON.stringify(datosTienda()));
 
 // ── Reescritura de rutas ──
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -96,6 +100,10 @@ for (const file of walk(OUT)) {
       if (!pageExists(path)) problems.push(`${rel}: enlace a página inexistente ${path}`);
     }
   }
+}
+// El plugin activa el pago cambiando esta marca: tiene que estar una vez en cada página.
+for (const file of walk(join(OUT, 'pages'))) {
+  if (extname(file) === '.html' && readFileSync(file, 'utf8').split('"pay":null').length !== 2) problems.push(`${file.slice(OUT.length + 1)}: falta la marca del pago`);
 }
 if (problems.length) {
   console.error([...new Set(problems)].join('\n'));

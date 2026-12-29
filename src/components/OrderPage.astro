@@ -1,0 +1,44 @@
+---
+// Vuelta de la página de pago y estado del pedido. El estado lo da el servidor,
+// que solo marca «pagado» con la notificación firmada de Getnet: la dirección a
+// la que vuelve el navegador no confirma nada.
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import { ROUTES, route, SECTIONS, t, type Locale } from '../lib/i18n.ts';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Base locale={locale} alternates={ROUTES.order} title={`${t(locale, 'order.title')} | Morano Europe`} noindex payPage pageClass="is-checkout">
+  <header class="page-head">
+    <div class="wrap">
+      <h1 class="h2">{t(locale, 'order.title')}</h1>
+    </div>
+  </header>
+  <section class="checkout wrap">
+    <div class="grid checkout__grid" data-order>
+      <div class="checkout__form">
+        <div class="order-status" role="status" aria-live="polite">
+          <p class="order-status__badge num" data-or-ref hidden></p>
+          <h2 class="h3" data-or-title>{t(locale, 'order.checking')}</h2>
+          <p class="muted" data-or-text>{t(locale, 'order.checkingText')}</p>
+          <p class="checkout__test" data-or-test hidden>{t(locale, 'checkout.test')}</p>
+          <button class="btn" type="button" data-or-retry hidden>{t(locale, 'order.retry')} <Icon name="arrow" /></button>
+          <button class="link" type="button" data-or-whatsapp>{t(locale, 'whatsapp.label')}</button>
+          <a class="link" href={`${route('home', locale)}#${SECTIONS[locale].products}`}>{t(locale, 'cart.emptyCta')}</a>
+        </div>
+      </div>
+      <aside class="checkout__summary" data-or-summary hidden>
+        <h2>{t(locale, 'checkout.summary')}</h2>
+        <ul role="list" class="cart-lines" data-or-lines></ul>
+        <dl class="totals" data-or-totals></dl>
+      </aside>
+    </div>
+  </section>
+  <script>
+    import '../scripts/order.ts';
+  </script>
+</Base>

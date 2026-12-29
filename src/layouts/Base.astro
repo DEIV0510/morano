@@ -9,7 +9,7 @@ import WhatsApp from '../components/WhatsApp.astro';
 import QuoteDialog from '../components/QuoteDialog.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import { config, contact } from '../lib/config.ts';
-import { clientStrings, htmlLang, ogLocale, route, t, type Locale } from '../lib/i18n.ts';
+import { clientStrings, htmlLang, ogLocale, payStrings, route, t, type Locale } from '../lib/i18n.ts';
 import { getCopy } from '../lib/content.ts';
 import { getSettings } from '../lib/settings.ts';
 import { shopData } from '../lib/catalog.ts';
@@ -26,6 +26,8 @@ interface Props {
   ogImage?: string;
   showLoader?: boolean;
   pageClass?: string;
+  /** Páginas de compra y de pedido: añade sus textos para el navegador. */
+  payPage?: boolean;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   ogImage = '/img/og-morano-europe.jpg',
   showLoader = false,
   pageClass = '',
+  payPage = false,
 } = Astro.props;
 
 const site = config.siteUrl;
@@ -69,10 +72,12 @@ const ld = [organization, ...jsonLd];
 const ldJson = JSON.stringify(ld.length === 1 ? ld[0] : ld).replace(/</g, '\\u003c');
 const i18nJson = JSON.stringify({
   locale,
-  strings: clientStrings(locale),
+  strings: { ...clientStrings(locale), ...(payPage ? payStrings(locale) : {}) },
   home: route('home', locale),
   whatsapp: contact.whatsappDigits,
   shop: { items: shopData(locale), vatBp: settings.vatRateBp, vatIncluded: settings.pricesIncludeVat, shipping: settings.shippingCents, freeFrom: settings.freeShippingFromCents },
+  // Pago con tarjeta: el plugin de WordPress sustituye este null cuando está activo.
+  pay: null,
 }).replace(/</g, '\\u003c');
 ---
 

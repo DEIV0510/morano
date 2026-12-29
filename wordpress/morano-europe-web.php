@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Morano Europe — Web corporativa
- * Description:       Web de Morano Europe SL en /es/ y /en/: empresa, catálogo, cotización y pedidos por WhatsApp. Se publica desde Ajustes → Web Morano Europe.
+ * Description:       Web de Morano Europe SL en /es/ y /en/: empresa, catálogo, cotización, pedidos por WhatsApp y pago con tarjeta (Getnet). Se publica desde Ajustes → Web Morano Europe.
  * Version:           __MEW_VERSION__
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -24,6 +24,9 @@ define( 'MEW_VERSION', '__MEW_VERSION__' );
 define( 'MEW_OPTION', 'mew_live' );
 define( 'MEW_DIR', __DIR__ );
 
+require_once __DIR__ . '/getnet.php';
+require_once __DIR__ . '/pagos.php';
+
 add_action( 'init', 'mew_route', 0 );
 add_filter( 'robots_txt', 'mew_robots', 99, 2 );
 add_action( 'admin_menu', 'mew_admin_menu' );
@@ -32,7 +35,12 @@ add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'mew_action_li
 add_action( 'add_option_' . MEW_OPTION, 'mew_purge_cache' );
 add_action( 'update_option_' . MEW_OPTION, 'mew_purge_cache' );
 register_activation_hook( __FILE__, 'mew_purge_cache' );
-register_deactivation_hook( __FILE__, 'mew_purge_cache' );
+register_deactivation_hook( __FILE__, 'mew_deactivate' );
+
+function mew_deactivate() {
+	mew_purge_cache();
+	wp_clear_scheduled_hook( 'mew_pago_limpieza' );
+}
 
 function mew_is_live() {
 	return (bool) get_option( MEW_OPTION, false );
@@ -148,14 +156,21 @@ function mew_not_found() {
 function mew_send( $file, $type, $status ) {
 	mew_clean_buffers();
 	mew_drop_cookies();
-	$cacheable = ( 200 === $status ) && mew_is_live() && ! is_user_logged_in();
+	$tienda = mew_pago_tienda();
+	$pedido = isset( $tienda['pedido'] ) && in_array( basename( dirname( $file ) ), array_map( 'basename', $tienda['pedido'] ), true );
+	// La página de vuelta del pago lleva la referencia en la dirección: no se guarda en caché.
+	$cacheable = ( 200 === $status ) && ! $pedido && mew_is_live() && ! is_user_logged_in();
+	$body      = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( 0 === strpos( $type, 'text/html' ) ) {
+		$body = mew_pago_en_pagina( $body );
+	}
 	status_header( $status );
 	header( 'Content-Type: ' . $type );
 	header( 'X-Content-Type-Options: nosniff' );
 	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 	header( 'X-Frame-Options: DENY' );
 	header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()' );
-	header( "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'" );
+	header( "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'" . mew_pago_form_action() . "; base-uri 'none'; object-src 'none'" );
 	if ( $cacheable ) {
 		header( 'Cache-Control: public, max-age=0, must-revalidate' );
 		header( 'X-LiteSpeed-Cache-Control: public,max-age=604800' );
@@ -164,10 +179,10 @@ function mew_send( $file, $type, $status ) {
 		nocache_headers();
 		header( 'X-LiteSpeed-Cache-Control: no-cache' );
 	}
-	header( 'Content-Length: ' . filesize( $file ) );
+	header( 'Content-Length: ' . strlen( $body ) );
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET';
 	if ( 'HEAD' !== $method ) {
-		readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	exit;
 }
@@ -260,6 +275,9 @@ function mew_settings_page() {
 			</label>
 			<?php submit_button( 'Guardar' ); ?>
 		</form>
+		<hr />
+		<?php mew_pago_formulario_ajustes(); ?>
+		<hr />
 		<p class="description">
 			Versión <?php echo esc_html( MEW_VERSION ); ?>. Las demás páginas de WordPress no cambian.
 			Al desactivar el plugin vuelve la portada anterior.
